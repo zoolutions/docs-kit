@@ -39,7 +39,7 @@ module Views
                 <<~RUBY
                   client = Anthropic::Client.new(api_key: ENV["ANTHROPIC_API_KEY"])
                   msg = client.messages.create(
-                    model: "claude-opus-4-8",
+                    model: "claude-opus-5-6",
                     max_tokens: 1024,
                     messages: [{ role: "user", content: "Hello" }]
                   )
@@ -50,7 +50,7 @@ module Views
                 <<~PYTHON
                   client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
                   msg = client.messages.create(
-                      model="claude-opus-4-8",
+                      model="claude-opus-5-6",
                       max_tokens=1024,
                       messages=[{"role": "user", "content": "Hello"}],
                   )
@@ -61,7 +61,7 @@ module Views
                 <<~JS
                   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
                   const msg = await client.messages.create({
-                    model: "claude-opus-4-8",
+                    model: "claude-opus-5-6",
                     max_tokens: 1024,
                     messages: [{ role: "user", content: "Hello" }],
                   });
