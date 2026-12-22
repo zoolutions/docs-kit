@@ -10,12 +10,12 @@ module DocsUI
   #   render DocsUI::Example.new do |ex|
   #     ex.code(:ruby, filename: "client.rb") do
   #       <<~RUBY
-  #         Anthropic.messages.create(model: "claude-opus-4-8", ...)
+  #         Anthropic.messages.create(model: "claude-opus-5-6", ...)
   #       RUBY
   #     end
   #     ex.code(:python, filename: "client.py") do
   #       <<~PY
-  #         client.messages.create(model="claude-opus-4-8", ...)
+  #         client.messages.create(model="claude-opus-5-6", ...)
   #       PY
   #     end
   #   end

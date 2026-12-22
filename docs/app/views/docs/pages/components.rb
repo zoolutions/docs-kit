@@ -240,10 +240,10 @@ module Views
           DocsUI::Section("Example", description: "Multi-language tabbed code with a sticky, global language choice.") do
             example do |ex|
               ex.code(:ruby, filename: "client.rb") do
-                %(Anthropic::Client.new.messages.create(model: "claude-opus-4-8", messages: msgs))
+                %(Anthropic::Client.new.messages.create(model: "claude-opus-5-6", messages: msgs))
               end
               ex.code(:python, filename: "client.py") do
-                %(anthropic.Anthropic().messages.create(model="claude-opus-4-8", messages=msgs))
+                %(anthropic.Anthropic().messages.create(model="claude-opus-5-6", messages=msgs))
               end
             end
             prose { p { "The call that produced the tabs above:" } }
