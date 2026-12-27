@@ -12,7 +12,8 @@ RSpec::Core::RakeTask.new(:spec)
 # inheritance can't resolve here (and crashes CI). docs/ lints itself.
 RuboCop::RakeTask.new do |task|
   task.patterns = %w[
-    app lib spec rakelib script/release-kit script/labels-kit bin/labels Rakefile Gemfile docs-kit.gemspec
+    app lib spec rakelib script/release-kit script/labels-kit bin/labels Rakefile
+    Gemfile gemfiles/phlex3.gemfile docs-kit.gemspec
   ]
 end
 

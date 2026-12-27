@@ -10,7 +10,7 @@ RSpec.describe DocsUI::Header do
     Class.new(Phlex::HTML) do
       define_method(:view_template) do
         if lead_text
-          render DocsUI::Header.new(*header_args, **header_kwargs) { plain lead_text }
+          render(DocsUI::Header.new(*header_args, **header_kwargs)) { plain lead_text }
         else
           render DocsUI::Header.new(*header_args, **header_kwargs)
         end

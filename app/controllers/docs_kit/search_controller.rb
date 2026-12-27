@@ -67,9 +67,11 @@ module DocsKit
 
     # The full chrome results page. DocsUI::Shell IS the whole document, so render
     # with layout: false (the same contract as DocsKit::Controller#render_page).
+    # Rails renders the Shell, so its body travels with it (#with_content; Phlex 3
+    # drops a block given to .new) and renders through the Shell it is yielded.
     def render_results_page(hits)
-      page = DocsUI::Shell.new(title: "Search") do
-        render DocsUI::SearchResults.new(query:, hits:)
+      page = DocsUI::Shell.new(title: "Search").with_content do |shell|
+        shell.render DocsUI::SearchResults.new(query:, hits:)
       end
       render page, layout: false
     end

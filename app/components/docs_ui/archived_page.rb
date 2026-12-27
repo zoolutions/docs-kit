@@ -25,7 +25,7 @@ module DocsUI
     end
 
     def view_template
-      render DocsUI::Shell.new(title: @entry&.title) { body }
+      render(DocsUI::Shell.new(title: @entry&.title)) { body }
     end
 
     # The masthead + Markdown body — separated from the Shell wrapper so it can

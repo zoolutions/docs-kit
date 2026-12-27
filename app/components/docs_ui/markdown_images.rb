@@ -60,7 +60,7 @@ module DocsUI
 
     def bare_url(url) = url.to_s.gsub(/[\x00-\x20]/, "")
 
-    # Commonmarker 2 has no plain-text export, so the alt is the image's text
+    # commonmarker has no plain-text export, so the alt is the image's text
     # (and inline code) descendants joined — emphasis markup is dropped.
     def alt_text(node)
       node.walk.filter_map do |n|

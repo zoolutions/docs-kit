@@ -4,7 +4,7 @@ module DocsUI
   # A callout box (note / tip / warning) for the docs. daisyUI alert styling + a
   # lucide icon per level.
   #
-  #   render DocsUI::Callout.new(:warning) { "Restart the server after…" }
+  #   render(DocsUI::Callout.new(:warning)) { "Restart the server after…" }
   class Callout < Phlex::HTML
     LEVELS = {
       note: { klass: "alert-info", icon: "info" }.freeze,

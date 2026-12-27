@@ -2,7 +2,61 @@
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-27
+
 ### Upgrading from 1.4
+
+Nothing to change on Phlex 2: every page renders as before. daisyui 2.3 and
+phlex 2.4.4 come with the update; a Gemfile that holds daisyui below 2.3 has to
+lift that pin first.
+
+Phlex 3 is now allowed, so `bundle update docs-kit` may pick it (phlex-rails 3
+needs Rails 8). To stay on Phlex 2 for now, put `gem "phlex-rails", "~> 2.4"` in
+your Gemfile. Before you move, look for blocks passed to a component's `new` in
+your own pages. Phlex 3 drops them without an error, so the content just goes
+missing:
+
+```ruby
+render DocsUI::Prose.new { p { "…" } }     # empty on Phlex 3
+render(DocsUI::Prose.new) { p { "…" } }    # works on both
+DocsUI::Section("Title") { p { "…" } }     # works on both
+```
+
+`rubocop -a --only DocsKit/RenderComponentPreferred` rewrites the first form of
+`DocsUI::` and `DaisyUI::` components to the last one in `app/views/docs`.
+
+### Added
+
+- **Phlex 3 support, next to Phlex 2.** phlex-rails is now `>= 2.0, < 4`. The
+  `prose` and `example` page helpers, archived version pages and the search
+  results page passed their block to `new`, so on Phlex 3 they came out empty.
+  The block now goes to `render`, or to `with_content` where Rails renders the
+  component.
+- **commonmarker 3 support, next to 2.** The dependency is now `>= 2.0, < 4`.
+  commonmarker 3 turns off the extensions 2 had on, so `DocsUI::Markdown` now
+  sets strikethrough, tables and autolinks itself and renders the same HTML on
+  both.
+- **CI tests against Ruby 4.1**, next to 3.3, 3.4 and 4.0, and releases are
+  tested on it too. The suite also runs with Phlex 3 and commonmarker 3, on
+  Ruby 3.3 and 4.1.
+
+### Changed
+
+- **daisyui 2.3 or newer is required** (was `>= 1.2`). It is the first version
+  whose components keep their content on Phlex 3. It needs phlex 2.4.4, the
+  first 2.x with `with_content`, so phlex-rails' own floor stays at 2.0.
+
+### Fixed
+
+- **`:shortcode:` text and task lists in Markdown islands.** `:tada:`, or any
+  word between colons that is an emoji name, disappeared from the page, and a
+  `- [ ]` item lost its `<li>` and its checkbox. Both now show as written.
+- **`DocsKit/RenderComponentPreferred` autocorrects `render(X.new(…))`.** It
+  left the closing parenthesis behind, which is not valid Ruby.
+
+## [1.4.1] — 2026-10-19
+
+### Upgrading from 1.4.0
 
 Nothing to change for a site that registers the controller with
 `eagerLoadControllersFrom("docs_kit/controllers", application)`, as the
@@ -20,8 +74,6 @@ one request later instead of from the preload cache. To keep the preload, set
   `lazyLoadControllersFrom("controllers", application)` a page fetches it only
   if it renders `data-controller="docs-nav"`. Set it in
   `config/application.rb`. (#107)
-- **CI tests against Ruby 4.1**, next to 3.3, 3.4 and 4.0, and releases are
-  tested on it too.
 
 ### Changed
 

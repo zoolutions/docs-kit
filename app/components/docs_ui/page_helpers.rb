@@ -24,13 +24,13 @@ module DocsUI
     # Render hand-authored prose in a DocsUI::Prose wrapper. Lowercase, so it
     # takes the block without parens: `prose do p { "…" } end`.
     def prose(&)
-      render DocsUI::Prose.new(&)
+      render(DocsUI::Prose.new, &)
     end
 
     # Render a multi-language code group (DocsUI::Example). Lowercase, so it takes
     # the block without parens: `example do |ex| ex.code(:ruby) { … } end`.
     def example(&)
-      render DocsUI::Example.new(&)
+      render(DocsUI::Example.new, &)
     end
 
     # Render one OpenAPI operation from the configured spec as a full endpoint

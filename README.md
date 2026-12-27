@@ -56,6 +56,11 @@ gem "rouge"
 # gem "phlex-reactive"
 ```
 
+docs-kit runs on Phlex 2 and 3 (phlex-rails 3 needs Rails 8) and on commonmarker
+2 and 3. In your own pages, pass a block to `render`, not to `new`, where Phlex 3
+drops it: `render(DocsUI::Prose.new) { … }`, or the helper form
+`DocsUI::Section("Title") { … }`.
+
 ## Keeping a site in sync
 
 The install generator is the **upgrade path**, not a one-shot. Every step is

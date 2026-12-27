@@ -11,7 +11,7 @@ module DocsUI
   #     eyebrow "Guide"
   #     def lead = "Add the gem and render your first component."
   #     def content
-  #       render DocsUI::Section.new("Add the gem") { … }
+  #       render(DocsUI::Section.new("Add the gem")) { … }
   #     end
   #   end
   #

@@ -84,7 +84,7 @@ RSpec.describe DocsKit::MarkdownExport do
     end
 
     it "converts a DocsUI::Section heading to ## without its hover '#' decoration" do
-      page = docs_content { render DocsUI::Section.new("Configuration") { p { "…" } } }
+      page = docs_content { render(DocsUI::Section.new("Configuration")) { p { "…" } } }
 
       md = to_md(page)
 
@@ -185,7 +185,7 @@ RSpec.describe DocsKit::MarkdownExport do
 
   describe "callouts" do
     it "renders a DocsUI::Callout(:tip) as a > **Tip:** blockquote" do
-      page = docs_content { render DocsUI::Callout.new(:tip) { "Use bundler." } }
+      page = docs_content { render(DocsUI::Callout.new(:tip)) { "Use bundler." } }
 
       md = to_md(page)
 
@@ -194,15 +194,15 @@ RSpec.describe DocsKit::MarkdownExport do
     end
 
     it "labels note and warning callouts" do
-      note = to_md(docs_content { render DocsUI::Callout.new(:note) { "Noted." } })
-      warn = to_md(docs_content { render DocsUI::Callout.new(:warning) { "Careful." } })
+      note = to_md(docs_content { render(DocsUI::Callout.new(:note)) { "Noted." } })
+      warn = to_md(docs_content { render(DocsUI::Callout.new(:warning)) { "Careful." } })
 
       expect(note).to include("> **Note:**")
       expect(warn).to include("> **Warning:**")
     end
 
     it "uses the author's title as the label and never fuses it into the body" do
-      page = docs_content { render DocsUI::Callout.new(:tip, title: "Heads up") { "Body here." } }
+      page = docs_content { render(DocsUI::Callout.new(:tip, title: "Heads up")) { "Body here." } }
 
       md = to_md(page)
 
@@ -348,7 +348,7 @@ RSpec.describe DocsKit::MarkdownExport do
         render DocsUI::Section.new("Getting started") do
           render DocsUI::Markdown.new("Install with **bundler**, then run the [server](/start).")
           render DocsUI::Code.new("bundle add docs-kit", lexer: :ruby)
-          render DocsUI::Callout.new(:tip) { "Restart after editing config." }
+          render(DocsUI::Callout.new(:tip)) { "Restart after editing config." }
           render DocsUI::PropTable.new([["brand", "String", '"Docs"', "Heading."]])
         end
       end

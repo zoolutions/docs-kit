@@ -34,6 +34,40 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
+      - name: The bundle has Phlex 2 and commonmarker 2
+        run: |
+          bundle exec ruby -e 'require "phlex"; puts Phlex::VERSION; abort "expected Phlex 2" unless Phlex::VERSION.start_with?("2.")'
+          bundle exec ruby -e 'require "commonmarker"; puts Commonmarker::VERSION; abort "expected commonmarker 2" unless Commonmarker::VERSION.start_with?("2.")'
+
+      - name: Run the suite + lint
+        run: bundle exec rake
+
+  # The gemspec takes Phlex 2 and 3, and commonmarker 2 and 3. The Gemfile holds
+  # the 2.x pair, which the jobs above test; gemfiles/phlex3.gemfile the 3.x one,
+  # on the oldest and newest Ruby.
+  rake-phlex3:
+    name: rake (Ruby ${{ matrix.ruby }}, Phlex 3)
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "4.1"]
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/phlex3.gemfile
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Ruby ${{ matrix.ruby }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+
+      - name: The bundle has Phlex 3 and commonmarker 3
+        run: |
+          bundle exec ruby -e 'require "phlex"; puts Phlex::VERSION; abort "expected Phlex 3" unless Phlex::VERSION.start_with?("3.")'
+          bundle exec ruby -e 'require "commonmarker"; puts Commonmarker::VERSION; abort "expected commonmarker 3" unless Commonmarker::VERSION.start_with?("3.")'
+
       - name: Run the suite + lint
         run: bundle exec rake
 
@@ -88,6 +122,9 @@ jobs:
       - name: Install Playwright system dependencies
         run: sudo bunx --bun playwright install-deps chromium 2>/dev/null || true
 
+      - name: The bundle has Phlex 2
+        run: bundle exec ruby -e 'require "phlex"; puts Phlex::VERSION; abort "expected Phlex 2" unless Phlex::VERSION.start_with?("2.")'
+
       - name: RuboCop
         run: bundle exec rubocop
 
@@ -115,6 +152,9 @@ jobs:
         run: |
           bundle config set --local without mcp
           bundle install
+
+      - name: The bundle has Phlex 2
+        run: bundle exec ruby -e 'require "phlex"; puts Phlex::VERSION; abort "expected Phlex 2" unless Phlex::VERSION.start_with?("2.")'
 
       - name: Run the suite (must stay green with mcp absent)
         run: bundle exec rspec

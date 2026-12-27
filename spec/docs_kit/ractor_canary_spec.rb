@@ -4,7 +4,7 @@ require_relative "../support/ractor_canary"
 
 # docs-kit's Ractor canary (Ruby 4.0; skipped with a reason below): the parts of
 # a docs site that are plain Ruby over literal data must run inside a non-main
-# Ractor and return what they return on the main one. Rendering cannot yet: the
+# Ractor and return what they return on the main one. The rest cannot yet: the
 # pending groups document why, and turn red (an unexpected pass) the day an
 # upstream fix lands, so the canary can grow.
 RSpec.describe "docs-kit inside a non-main Ractor" do # rubocop:disable RSpec/DescribeClass
@@ -40,8 +40,9 @@ RSpec.describe "docs-kit inside a non-main Ractor" do # rubocop:disable RSpec/De
     it_behaves_like "runs inside a non-main Ractor", inputs: [DocsKitRactorCanary::Docs]
   end
 
+  # Pending on Phlex 2 only (yippee-fun/phlex#1055): Phlex 3 renders in a Ractor.
   context "when rendering a DocsUI component (Phlex)",
-          pending: "Phlex rendering inside a Ractor is pending upstream (yippee-fun/phlex#1055)" do
+          pending: ("Phlex 2 cannot render inside a Ractor" if Phlex::VERSION.start_with?("2.")) do
     let(:subject_call) { -> { DocsUI::Callout.new(:tip, title: "Tip").call } }
 
     it_behaves_like "runs inside a non-main Ractor"
