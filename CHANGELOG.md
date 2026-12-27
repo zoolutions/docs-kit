@@ -20,6 +20,8 @@ one request later instead of from the preload cache. To keep the preload, set
   `lazyLoadControllersFrom("controllers", application)` a page fetches it only
   if it renders `data-controller="docs-nav"`. Set it in
   `config/application.rb`. (#107)
+- **CI tests against Ruby 4.1**, next to 3.3, 3.4 and 4.0, and releases are
+  tested on it too.
 
 ### Changed
 

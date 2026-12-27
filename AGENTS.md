@@ -103,7 +103,7 @@ Never `gem push` by hand — release via `bin/release` (wraps `rake release[X.Y.
 
 - **Verify:** `bundle exec rubocop` · `bundle exec rspec` · `bundle exec conformance-kit check` (Ruby 4.0) · `docs/`: `cd docs && bundle exec rubocop && bundle exec rspec` · new CSS class or theme: `bun run build:css`
 - **Specs:** fast loop `bundle exec rspec <file>`; full suite `bundle exec rspec` (gem), `cd docs && bundle exec rspec` (request + Playwright system specs); two worktrees at once: yes, no shared service
-- **CI:** required `rake (Ruby 3.3)`, `rake (Ruby 3.4)`, `conformance / Conformance settings`, `conformance / Conformance (Ruby 4.0)`, branch up to date; `rake (Ruby 4.0)`, `docs site (RSpec + Playwright)`, `gate (no mcp gem)` report only; full suite on the PR; failure report none
+- **CI:** required `rake (Ruby 3.3)`, `rake (Ruby 3.4)`, `conformance / Conformance settings`, `conformance / Conformance (Ruby 4.0)`, branch up to date; `rake (Ruby 4.0)`, `rake (Ruby 4.1)`, `docs site (RSpec + Playwright)`, `gate (no mcp gem)` report only; full suite on the PR; failure report none
 - **Review bot:** cubic
 - **Merge:** squash — `gh pr merge <PR> --squash --delete-branch`
 - **PR contract:** `## Summary`, `## Test plan`; exactly one `type` + at least one `area` label (`## Labels`); `DocsUI::` chrome or docs-page change: before/after screenshots (below)
@@ -143,7 +143,7 @@ open, the "on this page" TOC) — there is no server round-trip. See
 - Component specs (`spec/docs_ui/`) render a `DocsUI::` component and assert on the produced markup's semantics (an active link, a present theme option, a config-driven value).
 - Generator specs (`spec/generators/install_generator_spec.rb`) run `docs_kit:install` against a throwaway destination root (a tmp app skeleton, plain Thor — no Rails boot) and assert the file manifest + key contents.
 - Coverage: SimpleCov enforces `minimum_coverage 80` from within the suite (`bundle exec rspec` / `rake` fails below it).
-- CI: `.github/workflows/ci.yml` runs `bundle exec rake` on Ruby 3.3/3.4/4.0 for every push to `main` and every PR; `.github/workflows/conformance.yml` runs `bundle exec conformance-kit check` (doctor, the `--tag ractor` canary, `conformance-audit --strict`, settings in `.conformance.yml`) on Ruby 4.0.
+- CI: `.github/workflows/ci.yml` runs `bundle exec rake` on Ruby 3.3/3.4/4.0/4.1 for every push to `main` and every PR; `.github/workflows/conformance.yml` runs `bundle exec conformance-kit check` (doctor, the `--tag ractor` canary, `conformance-audit --strict`, settings in `.conformance.yml`) on Ruby 4.0.
 - 100% is aspired to for `DocsKit::Configuration` and `DocsKit::Registry` (above); a component spec asserts on semantics, not full-HTML snapshots.
 
 ## SEO head and OG image
