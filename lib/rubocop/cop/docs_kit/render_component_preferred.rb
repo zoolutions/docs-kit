@@ -80,16 +80,26 @@ module RuboCop
         # sit there, and so can a nested kit render that corrects on its own.
         def rewrite(corrector, node, new_call_node, const_node)
           closing = node.parenthesized? ? closing_ranges(node) : []
-          return unless closing
+          return unless closing && only_whitespace_removed?(node, new_call_node, const_node)
 
           corrector.remove(node.source_range.begin.join(const_node.source_range.begin))
           rewrite_new(corrector, new_call_node)
           closing.each { |range| corrector.remove(range) }
         end
 
+        # A comment before the constant or around `.new` would go with the tokens
+        # beside it, so such a call is reported and left for a person to rewrite.
+        def only_whitespace_removed?(node, new_call_node, const_node)
+          opening = node.parenthesized? ? node.loc.begin : node.loc.selector
+          dot = new_call_node.loc.dot
+          [opening.end.join(const_node.source_range.begin),
+           const_node.source_range.end.join(dot.begin),
+           dot.end.join(new_call_node.loc.selector.begin)].all? { |range| range.source.match?(/\A[\s\\]*\z/) }
+        end
+
         # `.new(args)` keeps its parens; `.new args` and a bare `.new` get some.
         def rewrite_new(corrector, new_call_node)
-          dot_new = new_call_node.loc.dot.join(new_call_node.loc.selector)
+          dot_new = new_call_node.receiver.source_range.end.join(new_call_node.loc.selector)
           return corrector.remove(dot_new) if new_call_node.parenthesized?
           return corrector.replace(dot_new, "()") if new_call_node.arguments.empty?
 
