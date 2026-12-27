@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "nokogiri"
+
 # DocsUI::SearchBox is the topbar search affordance the Shell renders when search
 # is enabled. It must work with JS off (a real GET form to config.search_path)
 # and expose the docs-nav hooks (targets + actions) the palette enhances. Asserts
@@ -43,11 +45,12 @@ RSpec.describe DocsUI::SearchBox do
   end
 
   it "wires the input actions the palette listens on" do
-    html = render_box
+    # Parsed, not matched as text: Phlex may write the arrow as "-&gt;".
+    form = Nokogiri::HTML5.fragment(render_box).at_css("form")
 
-    expect(html).to include("input->docs-nav#performSearch")
-    expect(html).to include("keydown->docs-nav#navigateResults")
-    expect(html).to include("submit->docs-nav#submitSearch")
+    expect(form["data-action"]).to eq("submit->docs-nav#submitSearch")
+    expect(form.at_css("input[name=q]")["data-action"].split)
+      .to eq(%w[input->docs-nav#performSearch keydown->docs-nav#navigateResults])
   end
 
   it "renders the results dropdown hidden (docs-nav reveals it as you type)" do

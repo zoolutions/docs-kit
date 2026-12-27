@@ -2,6 +2,7 @@
 
 require "tmpdir"
 require "fileutils"
+require "nokogiri"
 
 RSpec.describe DocsUI::Logo do
   def logo(attrs)
@@ -62,8 +63,9 @@ RSpec.describe DocsUI::Logo do
       expect(html).to include('role="img"')
       expect(html).to include('aria-label="Acme"')
       # The wrapper carries the surface sizing; the inner svg fills it.
-      expect(html).to include("h-6 w-auto")
-      expect(html).to include("[&>svg]:h-full")
+      # Parsed, not matched as text: Phlex may write the selector's ">" as "&gt;".
+      wrapper = Nokogiri::HTML5.fragment(html).at_css("span[role=img]")
+      expect(wrapper["class"].split).to include("h-6", "w-auto", "[&>svg]:h-full")
     end
   end
 
