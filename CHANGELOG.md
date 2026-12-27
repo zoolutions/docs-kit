@@ -53,6 +53,8 @@ DocsUI::Section("Title") { p { "…" } }     # works on both
   `- [ ]` item lost its `<li>` and its checkbox. Both now show as written.
 - **`DocsKit/RenderComponentPreferred` autocorrects `render(X.new(…))`.** It
   left the closing parenthesis behind, which is not valid Ruby.
+  It also edits only the call now: a heredoc body or a comment between the
+  arguments and the closing paren used to be deleted.
 
 ## [1.4.1] — 2026-10-19
 

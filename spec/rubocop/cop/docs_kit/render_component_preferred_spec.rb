@@ -124,6 +124,100 @@ RSpec.describe RuboCop::Cop::DocsKit::RenderComponentPreferred do
     end
   end
 
+  context "when text sits between the arguments and the closing paren" do
+    def autocorrect(source)
+      autocorrect_source(source).tap { |corrected| expect(parse_source(corrected)).to be_valid_syntax }
+    end
+
+    it "keeps a heredoc body before a closing paren on its own line" do
+      expect(autocorrect(<<~'SOURCE')).to eq(<<~'SOURCE')
+        render(
+          DocsUI::Code.new(<<~RUBY, lexer: :ruby)
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+        DocsUI::Code(<<~RUBY, lexer: :ruby)
+            puts "sample, one"
+          RUBY
+        after
+      SOURCE
+    end
+
+    it "drops the trailing comma and keeps the heredoc body" do
+      expect(autocorrect(<<~'SOURCE')).to eq(<<~'SOURCE')
+        render(
+          DocsUI::Code.new(<<~RUBY),
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+        DocsUI::Code(<<~RUBY)
+            puts "sample, one"
+          RUBY
+        after
+      SOURCE
+    end
+
+    it "keeps a heredoc body inside the parens of new" do
+      expect(autocorrect(<<~'SOURCE')).to eq(<<~'SOURCE')
+        render DocsUI::Code.new(
+          <<~RUBY
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+        DocsUI::Code(
+          <<~RUBY
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+    end
+
+    it "keeps a comment before the closing paren" do
+      expect(autocorrect(<<~'SOURCE')).to eq(<<~'SOURCE')
+        render(
+          DocsUI::Code.new(source) # why, exactly
+        )
+        after
+      SOURCE
+        DocsUI::Code(source) # why, exactly
+        after
+      SOURCE
+    end
+
+    it "leaves a heredoc call with code after the closing paren alone" do
+      expect(autocorrect(<<~'SOURCE')).to eq(<<~'SOURCE')
+        render(
+          DocsUI::Code.new(<<~RUBY)
+            puts "sample, one"
+          RUBY
+        ) if shown
+        after
+      SOURCE
+        render(
+          DocsUI::Code.new(<<~RUBY)
+            puts "sample, one"
+          RUBY
+        ) if shown
+        after
+      SOURCE
+    end
+
+    it "wraps arguments given to new without parens" do
+      expect(autocorrect(<<~'SOURCE')).to eq(<<~'SOURCE')
+        render DocsUI::Code.new source, lexer: :ruby
+      SOURCE
+        DocsUI::Code(source, lexer: :ruby)
+      SOURCE
+    end
+  end
+
   context "with the DaisyUI kit module" do
     it "also fires (DaisyUI is a recognised kit)" do
       expect_offense(<<~RUBY)
