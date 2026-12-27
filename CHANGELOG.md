@@ -6,9 +6,10 @@
 
 ### Upgrading from 1.4
 
-Nothing to change on Phlex 2: every page renders as before. daisyui 2.3 and
-phlex 2.4.4 come with the update; a Gemfile that holds daisyui below 2.3 has to
-lift that pin first.
+Nothing to change in your code on Phlex 2. Pages render as before, except
+Markdown with an emoji name between colons or a `- [ ]` item: both now show as
+written (see Fixed). daisyui 2.3 and phlex 2.4.4 come with the update; a Gemfile
+that holds daisyui below 2.3 has to lift that pin first.
 
 Phlex 3 is now allowed, so `bundle update docs-kit` may pick it (phlex-rails 3
 needs Rails 8). To stay on Phlex 2 for now, put `gem "phlex-rails", "~> 2.4"` in
