@@ -12,7 +12,7 @@ module DocsUI
   # nesting. phlex-rails still renders through a real view context, so CSRF,
   # dom_id, url helpers, and the reactive token signer all work inside components.
   #
-  #   render DocsUI::Shell.new(title: "Installation") { page_body }
+  #   render(DocsUI::Shell.new(title: "Installation")) { page_body }
   class Shell < Phlex::HTML
     include Phlex::Rails::Helpers::CSRFMetaTags
     include Phlex::Rails::Helpers::CSPMetaTag

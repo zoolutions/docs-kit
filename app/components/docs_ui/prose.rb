@@ -6,7 +6,7 @@ module DocsUI
   # on a specific typography plugin config). Authoring a doc is just writing
   # p/ul/h3/code inside.
   #
-  #   render DocsUI::Prose.new do
+  #   render(DocsUI::Prose.new) do
   #     p { "Components are plain Ruby classes." }
   #     ul { li { "…" } }
   #   end

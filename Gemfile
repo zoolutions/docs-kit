@@ -7,8 +7,13 @@ gemspec
 # The daisyui gem is published on rubygems. When the sibling checkout exists,
 # track it so the kit develops against the same source the docs sites use;
 # otherwise (CI, a fresh clone) fall back to the published gem via the gemspec's
-# `daisyui >= 1.2` dependency.
+# `daisyui` dependency.
 gem "daisyui", path: "../daisyui" if File.directory?(File.expand_path("../daisyui", __dir__))
+
+# The gemspec takes two majors of both; this bundle tests the older pair.
+# gemfiles/phlex3.gemfile sets @phlex3 and tests the newer one.
+gem "commonmarker", @phlex3 ? "~> 3.0" : "~> 2.0"
+gem "phlex-rails", @phlex3 ? "~> 3.0" : "~> 2.0"
 
 # The official MCP Ruby SDK. docs-kit's MCP server (DocsKit::McpServer /
 # DocsKit::McpController) is an OPTIONAL, runtime-detected feature — the gem is

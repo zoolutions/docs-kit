@@ -67,6 +67,42 @@ RSpec.describe RuboCop::Cop::DocsKit::RenderComponentPreferred do
     end
   end
 
+  context "with the component in parentheses and the block on render" do
+    # The form that keeps the block on Phlex 3, which drops one given to .new.
+    it "drops both parentheses, keeping the block" do
+      expect_offense(<<~RUBY)
+        render(DocsUI::Section.new("Title")) { text "body" }
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `DocsUI::Section("Title")` instead of `render DocsUI::Section.new("Title")`.
+      RUBY
+
+      expect_correction(<<~RUBY)
+        DocsUI::Section("Title") { text "body" }
+      RUBY
+    end
+
+    it "drops a trailing comma with the closing parenthesis" do
+      expect_offense(<<~RUBY)
+        render(DocsUI::Code.new(source),)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `DocsUI::Code(source)` instead of `render DocsUI::Code.new(source)`.
+      RUBY
+
+      expect_correction(<<~RUBY)
+        DocsUI::Code(source)
+      RUBY
+    end
+
+    it "drops both parentheses around a component with its own block" do
+      expect_offense(<<~RUBY)
+        render(DocsUI::Section.new("Title") { text "body" })
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `DocsUI::Section("Title")` instead of `render DocsUI::Section.new("Title")`.
+      RUBY
+
+      expect_correction(<<~RUBY)
+        DocsUI::Section("Title") { text "body" }
+      RUBY
+    end
+  end
+
   context "with a kit render nested inside another kit render's block" do
     # A very common Phlex idiom. Both offend; the outer correction must replace
     # only its own send (not the whole block, which spans the inner render), or
@@ -85,6 +121,120 @@ RSpec.describe RuboCop::Cop::DocsKit::RenderComponentPreferred do
           DocsUI::Code(source)
         end
       RUBY
+    end
+  end
+
+  context "when text sits between the arguments and the closing paren" do
+    def autocorrect(source)
+      autocorrect_source(source).tap { |corrected| expect(parse_source(corrected)).to be_valid_syntax }
+    end
+
+    it "keeps a heredoc body before a closing paren on its own line" do
+      expect(autocorrect(<<~SOURCE)).to eq(<<~SOURCE)
+        render(
+          DocsUI::Code.new(<<~RUBY, lexer: :ruby)
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+        DocsUI::Code(<<~RUBY, lexer: :ruby)
+            puts "sample, one"
+          RUBY
+        after
+      SOURCE
+    end
+
+    it "drops the trailing comma and keeps the heredoc body" do
+      expect(autocorrect(<<~SOURCE)).to eq(<<~SOURCE)
+        render(
+          DocsUI::Code.new(<<~RUBY),
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+        DocsUI::Code(<<~RUBY)
+            puts "sample, one"
+          RUBY
+        after
+      SOURCE
+    end
+
+    it "keeps a heredoc body inside the parens of new" do
+      expect(autocorrect(<<~SOURCE)).to eq(<<~SOURCE)
+        render DocsUI::Code.new(
+          <<~RUBY
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+        DocsUI::Code(
+          <<~RUBY
+            puts "sample, one"
+          RUBY
+        )
+        after
+      SOURCE
+    end
+
+    it "keeps a comment before the closing paren" do
+      expect(autocorrect(<<~SOURCE)).to eq(<<~SOURCE)
+        render(
+          DocsUI::Code.new(source) # why, exactly
+        )
+        after
+      SOURCE
+        DocsUI::Code(source) # why, exactly
+        after
+      SOURCE
+    end
+
+    it "leaves a heredoc call with code after the closing paren alone" do
+      expect(autocorrect(<<~SOURCE)).to eq(<<~SOURCE)
+        render(
+          DocsUI::Code.new(<<~RUBY)
+            puts "sample, one"
+          RUBY
+        ) if shown
+        after
+      SOURCE
+        render(
+          DocsUI::Code.new(<<~RUBY)
+            puts "sample, one"
+          RUBY
+        ) if shown
+        after
+      SOURCE
+    end
+
+    it "leaves a call with a comment before the component alone" do
+      source = <<~SOURCE
+        render( # keep me
+          DocsUI::Code.new(source)
+        )
+      SOURCE
+
+      expect(autocorrect(source)).to eq(source)
+    end
+
+    it "leaves a call with a comment before .new alone" do
+      source = <<~SOURCE
+        render DocsUI::Code
+          # keep me
+          .new(source)
+      SOURCE
+
+      expect(autocorrect(source)).to eq(source)
+    end
+
+    it "wraps arguments given to new without parens" do
+      expect(autocorrect(<<~SOURCE)).to eq(<<~SOURCE)
+        render DocsUI::Code.new source, lexer: :ruby
+      SOURCE
+        DocsUI::Code(source, lexer: :ruby)
+      SOURCE
     end
   end
 

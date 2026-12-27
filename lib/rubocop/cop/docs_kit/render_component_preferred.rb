@@ -15,11 +15,13 @@ module RuboCop
       #   render DocsUI::Code.new(source, filename: "a.rb")
       #   render DocsUI::Section.new("Title") { ... }
       #   render DaisyUI::Button.new(:primary) { "Save" }
+      #   render(DocsUI::Prose.new) { ... }
       #
       #   # good
       #   DocsUI::Code(source, filename: "a.rb")
       #   DocsUI::Section("Title") { ... }
       #   DaisyUI::Button(:primary) { "Save" }
+      #   DocsUI::Prose() { ... }
       #
       # The cop keeps the namespace prefix (`DocsUI::Code(...)` rather than
       # `Code(...)`) because the unqualified helper may resolve to a different kit
@@ -67,16 +69,61 @@ module RuboCop
           original_headline = "render #{new_call_node.source}"
 
           add_offense(node, message: format(MSG, suggestion: helper_headline, original: original_headline)) do |corrector|
-            # Replace ONLY `render <Kit>::<Class>.new(args)` with the helper call,
-            # leaving any trailing block (`do...end` or `{ ... }`) untouched. That
-            # keeps the rewrite range off the block body, so a nested kit render
-            # inside the block corrects independently instead of clobbering.
-            range = node.source_range.begin.join(new_call_node.source_range.end)
-            corrector.replace(range, helper_headline)
+            rewrite(corrector, node, new_call_node, const_node)
           end
         end
 
         private
+
+        # Touches only the tokens that change (`render(`, `.new`, the closing
+        # paren), never the text between them: a heredoc body or a comment can
+        # sit there, and so can a nested kit render that corrects on its own.
+        def rewrite(corrector, node, new_call_node, const_node)
+          closing = node.parenthesized? ? closing_ranges(node) : []
+          return unless closing && only_whitespace_removed?(node, new_call_node, const_node)
+
+          corrector.remove(node.source_range.begin.join(const_node.source_range.begin))
+          rewrite_new(corrector, new_call_node)
+          closing.each { |range| corrector.remove(range) }
+        end
+
+        # A comment before the constant or around `.new` would go with the tokens
+        # beside it, so such a call is reported and left for a person to rewrite.
+        def only_whitespace_removed?(node, new_call_node, const_node)
+          opening = node.parenthesized? ? node.loc.begin : node.loc.selector
+          dot = new_call_node.loc.dot
+          [opening.end.join(const_node.source_range.begin),
+           const_node.source_range.end.join(dot.begin),
+           dot.end.join(new_call_node.loc.selector.begin)].all? { |range| range.source.match?(/\A[\s\\]*\z/) }
+        end
+
+        # `.new(args)` keeps its parens; `.new args` and a bare `.new` get some.
+        def rewrite_new(corrector, new_call_node)
+          dot_new = new_call_node.receiver.source_range.end.join(new_call_node.loc.selector)
+          return corrector.remove(dot_new) if new_call_node.parenthesized?
+          return corrector.replace(dot_new, "()") if new_call_node.arguments.empty?
+
+          corrector.replace(dot_new.begin.join(new_call_node.first_argument.source_range.begin), "(")
+          corrector.insert_after(new_call_node.last_argument.source_range, ")")
+        end
+
+        # What goes with the opening paren of `render(...)`: the closing one and
+        # a trailing comma. Nil when that can't be done without breaking a
+        # heredoc terminator or a comment, because code follows the paren.
+        def closing_ranges(node)
+          argument_end = node.first_argument.source_range.end
+          between = argument_end.join(node.loc.end.begin)
+          return [between.join(node.loc.end)] if between.source.match?(/\A\s*,?\s*\z/)
+
+          buffer = between.source_buffer
+          return unless buffer.source[node.loc.end.end_pos..].match?(/\A[ \t]*$/)
+
+          comma = between.source[/\A[ \t]*,/]
+          indent = between.source[/\s*\z/]
+          ranges = [node.loc.end.adjust(begin_pos: -indent.length)]
+          ranges << argument_end.resize(comma.length) if comma
+          ranges
+        end
 
         def inside_array_literal?(node)
           node.parent&.array_type?

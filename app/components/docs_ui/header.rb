@@ -4,7 +4,7 @@ module DocsUI
   # A doc page header: an optional eyebrow (kicker), the title, and a lead
   # paragraph. Gives every doc page a consistent masthead.
   #
-  #   render DocsUI::Header.new("Installation", eyebrow: "Guide") do
+  #   render(DocsUI::Header.new("Installation", eyebrow: "Guide")) do
   #     plain "Add the gem and render your first component."
   #   end
   #

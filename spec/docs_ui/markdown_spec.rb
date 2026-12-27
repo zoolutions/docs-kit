@@ -144,6 +144,38 @@ RSpec.describe DocsUI::Markdown do
     expect(html).to include("<del>gone</del>")
   end
 
+  # The exact HTML for each syntax an extension decides. commonmarker 3 turned
+  # every extension off by default (2.x had these five on), so CI runs these
+  # examples on both majors: the same source has to give the same page.
+  describe "the parser extensions, the same on commonmarker 2 and 3" do
+    def body(source) = render_md(source)[%r{\A<div[^>]*>(.*)</div>\z}m, 1]
+
+    {
+      "strikethrough" => ["~~gone~~", "<p><del>gone</del></p>"],
+      "a bare URL" => ["See https://example.com/a.", '<p>See <a href="https://example.com/a">https://example.com/a</a>.</p>'],
+      "a www. link" => ["www.example.com", '<p><a href="http://www.example.com">www.example.com</a></p>'],
+      "an email address" => ["me@example.com", '<p><a href="mailto:me@example.com">me@example.com</a></p>'],
+      "a :shortcode:, kept as text" => ["Pass :smile: or a:tada:b.", "<p>Pass :smile: or a:tada:b.</p>"],
+      "a task list, kept as list items" => ["- [ ] todo\n- [x] done", "<ul><li>[ ] todo</li><li>[x] done</li></ul>"],
+      "a newline inside a paragraph" => ["one\ntwo", "<p>one two</p>"],
+      "an escaped character" => ["\\*plain\\*", "<p>*plain*</p>"],
+      "a footnote reference, kept as text" => ["text[^1]", "<p>text[^1]</p>"],
+      "straight quotes and dashes" => ['"a" -- b...', "<p>&quot;a&quot; -- b...</p>"]
+    }.each do |syntax, (source, html)|
+      it "renders #{syntax}" do
+        expect(body(source)).to eq(html)
+      end
+    end
+
+    it "renders a table" do
+      expect(body("| a | b |\n|---|:-:|\n| ~~c~~ | `d` |")).to eq(
+        %(<div class="#{described_class::TABLE_WRAPPER}"><table class="#{described_class::TABLE_CLASSES}">) +
+        "<thead><tr><th>a</th><th>b</th></tr></thead>" \
+        "<tbody><tr><td><del>c</del></td><td><code>d</code></td></tr></tbody></table></div>"
+      )
+    end
+  end
+
   it "drops raw HTML — <script> never appears in the output" do
     html = render_md("Before <script>alert(1)</script> after.")
 

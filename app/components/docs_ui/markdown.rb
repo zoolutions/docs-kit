@@ -4,7 +4,7 @@ require "commonmarker"
 
 module DocsUI
   # A Markdown "island" for prose authoring inside a Phlex page. Parses GFM with
-  # commonmarker (v2, comrak) and walks the AST emitting Phlex nodes — it never
+  # commonmarker (comrak) and walks the AST emitting Phlex nodes — it never
   # `raw`s commonmarker's HTML. That buys three things:
   #
   #   * Phlex-native escaping — author text is escaped by Phlex, so no html_safe
@@ -34,6 +34,12 @@ module DocsUI
     TABLE_WRAPPER = "not-prose my-4 overflow-x-auto rounded-box border border-base-300"
     TABLE_CLASSES = "table table-sm table-zebra"
 
+    # The syntax past plain CommonMark. Set outright because the defaults differ:
+    # commonmarker 2 turns all five on, 3 none. Shortcodes and task lists stay
+    # off: this walker has no handler for their nodes, so `:tada:` would vanish
+    # and a `- [ ]` item would lose its <li>; off, both are kept as text.
+    EXTENSIONS = { strikethrough: true, table: true, autolink: true, shortcodes: false, tasklist: false }.freeze
+
     # ![alt](src) → <img>, asset-pipeline resolved (see MarkdownImages).
     include MarkdownImages
 
@@ -45,7 +51,7 @@ module DocsUI
     def self.inline(source) = new(source, inline: true)
 
     def initialize(source, inline: false)
-      # commonmarker v2 raises unless the text is UTF-8. Author heredocs already
+      # commonmarker raises unless the text is UTF-8. Author heredocs already
       # are, but nil.to_s / a US-ASCII string would crash the render — normalize
       # at the boundary so any input parses.
       @source = source.to_s.encode(Encoding::UTF_8)
@@ -60,9 +66,7 @@ module DocsUI
 
     private
 
-    def document
-      Commonmarker.parse(@source)
-    end
+    def document = Commonmarker.parse(@source, options: { extension: EXTENSIONS })
 
     # Inline render: unwrap each top-level paragraph to its inline children (no
     # <p>), so `[:md, "a **note**"]` becomes `a <strong>note</strong>` inside the

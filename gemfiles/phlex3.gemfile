@@ -1,0 +1,6 @@
+# frozen_string_literal: true
+
+# The gem's own bundle with Phlex 3 and commonmarker 3 in place of the 2.x the
+# Gemfile holds: BUNDLE_GEMFILE=gemfiles/phlex3.gemfile bundle exec rspec
+@phlex3 = true
+eval_gemfile "../Gemfile"

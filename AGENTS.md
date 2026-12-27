@@ -14,7 +14,7 @@ gem also **dogfoods itself**: its own docs site lives under `docs/`.
 ## Tech Stack
 
 - **Ruby**: >= 3.3 | **Rails**: >= 7.1 (engine)
-- **Rendering**: phlex-rails (Phlex 2) — the chrome is `DocsUI::` components
+- **Rendering**: phlex-rails (Phlex 2 or 3) — the chrome is `DocsUI::` components
 - **Styling**: daisyUI (via the `daisyui` gem) on Tailwind CSS v4, built with the standalone CLI (Bun)
 - **Icons**: lucide via `rails_icons`
 - **Highlighting**: Rouge (~200 languages), inline theme CSS
@@ -39,7 +39,7 @@ gem also **dogfoods itself**: its own docs site lives under `docs/`.
 ### Always Do
 1. **TDD**: write the failing spec first — `spec/docs_kit/**` (config/registry, no boot), `spec/docs_ui/**` (component render), `spec/generators/install_generator_spec.rb` (generator, plain Thor) — then the minimum code (RED → GREEN → REFACTOR)
 2. **Read config, with a default** — a new knob lives on `DocsKit::Configuration` with a sensible default so existing sites keep working (backwards compatible)
-3. **Compose from the kit** — new chrome is a `DocsUI::` component, not markup
+3. **Compose from the kit** — new chrome is a `DocsUI::` component, not markup. A block goes to `render(X.new(args)) { … }` (or the `DocsUI::X(args) { … }` helper), never to `X.new`: Phlex 3 drops it without an error. `X.new(args).with_content { … }` where the component is returned instead of rendered
 4. **Render through a real view context** — `#render_page` renders with `layout: false` because `DocsUI::Shell` IS the whole document; CSRF, `dom_id`, url helpers, and (on reactive sites) the token signer must still work
 5. **Keep the switcher and the CSS in sync** — themes offered == themes built
 6. **Wire setup into the install path** — the generator templates and `docs-kit new` template, both
@@ -103,7 +103,7 @@ Never `gem push` by hand — release via `bin/release` (wraps `rake release[X.Y.
 
 - **Verify:** `bundle exec rubocop` · `bundle exec rspec` · `bundle exec conformance-kit check` (Ruby 4.0) · `docs/`: `cd docs && bundle exec rubocop && bundle exec rspec` · new CSS class or theme: `bun run build:css`
 - **Specs:** fast loop `bundle exec rspec <file>`; full suite `bundle exec rspec` (gem), `cd docs && bundle exec rspec` (request + Playwright system specs); two worktrees at once: yes, no shared service
-- **CI:** required `rake (Ruby 3.3)`, `rake (Ruby 3.4)`, `conformance / Conformance settings`, `conformance / Conformance (Ruby 4.0)`, branch up to date; `rake (Ruby 4.0)`, `rake (Ruby 4.1)`, `docs site (RSpec + Playwright)`, `gate (no mcp gem)` report only; full suite on the PR; failure report none
+- **CI:** required `rake (Ruby 3.3)`, `rake (Ruby 3.4)`, `conformance / Conformance settings`, `conformance / Conformance (Ruby 4.0)`, branch up to date; `rake (Ruby 4.0)`, `rake (Ruby 4.1)`, `rake (Ruby 3.3, Phlex 3)`, `rake (Ruby 4.1, Phlex 3)`, `docs site (RSpec + Playwright)`, `gate (no mcp gem)` report only; full suite on the PR; failure report none
 - **Review bot:** cubic
 - **Merge:** squash — `gh pr merge <PR> --squash --delete-branch`
 - **PR contract:** `## Summary`, `## Test plan`; exactly one `type` + at least one `area` label (`## Labels`); `DocsUI::` chrome or docs-page change: before/after screenshots (below)
@@ -143,7 +143,7 @@ open, the "on this page" TOC) — there is no server round-trip. See
 - Component specs (`spec/docs_ui/`) render a `DocsUI::` component and assert on the produced markup's semantics (an active link, a present theme option, a config-driven value).
 - Generator specs (`spec/generators/install_generator_spec.rb`) run `docs_kit:install` against a throwaway destination root (a tmp app skeleton, plain Thor — no Rails boot) and assert the file manifest + key contents.
 - Coverage: SimpleCov enforces `minimum_coverage 80` from within the suite (`bundle exec rspec` / `rake` fails below it).
-- CI: `.github/workflows/ci.yml` runs `bundle exec rake` on Ruby 3.3/3.4/4.0/4.1 for every push to `main` and every PR; `.github/workflows/conformance.yml` runs `bundle exec conformance-kit check` (doctor, the `--tag ractor` canary, `conformance-audit --strict`, settings in `.conformance.yml`) on Ruby 4.0.
+- CI: `.github/workflows/ci.yml` runs `bundle exec rake` on Ruby 3.3/3.4/4.0/4.1 for every push to `main` and every PR, with Phlex 2 and commonmarker 2 (`Gemfile`), and on 3.3/4.1 with Phlex 3 and commonmarker 3 (`gemfiles/phlex3.gemfile`); `.github/workflows/conformance.yml` runs `bundle exec conformance-kit check` (doctor, the `--tag ractor` canary, `conformance-audit --strict`, settings in `.conformance.yml`) on Ruby 4.0.
 - 100% is aspired to for `DocsKit::Configuration` and `DocsKit::Registry` (above); a component spec asserts on semantics, not full-HTML snapshots.
 
 ## SEO head and OG image

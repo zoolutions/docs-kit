@@ -6,21 +6,21 @@ module DocsUI
   # Page; compose with Prose for the text.
   #
   #   # plain section
-  #   render DocsUI::Section.new("Add the gem") { render DocsUI::Prose.new { … } }
+  #   render(DocsUI::Section.new("Add the gem")) { render(DocsUI::Prose.new) { … } }
   #
   #   # with a one-line description (a muted lead under the title)
-  #   render DocsUI::Section.new("Overview", description: "What this endpoint does.") do
-  #     render DocsUI::Prose.new { … }
+  #   render(DocsUI::Section.new("Overview", description: "What this endpoint does.")) do
+  #     render(DocsUI::Prose.new) { … }
   #   end
   #
   #   # richer description (e.g. an API endpoint) — pass a block as `description:`
-  #   render DocsUI::Section.new("Create a message", description: -> {
+  #   render(DocsUI::Section.new("Create a message", description: -> {
   #     code(class: "badge badge-sm") { "POST" }; plain " /v1/messages"
-  #   }) { render DocsUI::Prose.new { … } }
+  #   })) { render(DocsUI::Prose.new) { … } }
   #
   #   # or pass a renderable Phlex component directly (e.g. DocsUI::Endpoint)
-  #   render DocsUI::Section.new("Create a message",
-  #     description: DocsUI::Endpoint.new(:post, "/v1/messages")) { … }
+  #   render(DocsUI::Section.new("Create a message",
+  #     description: DocsUI::Endpoint.new(:post, "/v1/messages"))) { … }
   #
   # The description is rendered only when present, so plain sections are unchanged.
   class Section < Phlex::HTML

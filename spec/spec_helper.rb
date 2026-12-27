@@ -27,6 +27,7 @@ end
 # a real app; the suite loads just enough to render the chrome standalone.
 require "active_support/core_ext/string/output_safety"
 require "active_support/json"
+require "rails" # phlex-rails 3 defines a Railtie as it loads
 require "phlex/rails"
 
 # DocsUI::Shell / Sidebar `include DaisyUI` (the daisyUI Phlex kit). The gem name

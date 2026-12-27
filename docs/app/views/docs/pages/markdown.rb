@@ -101,8 +101,8 @@ module Views
           DocsUI::Section("The GFM you can write",
                           description: "Headings, lists, tables, fenced code, images, links, blockquotes — parsed by commonmarker.") do
             md <<~'MD'
-              Islands parse **GitHub-Flavored Markdown** with commonmarker (v2 /
-              comrak). The full everyday vocabulary is here:
+              Islands parse **GitHub-Flavored Markdown** with commonmarker
+              (comrak). The full everyday vocabulary is here:
 
               ## Headings, emphasis, lists
 

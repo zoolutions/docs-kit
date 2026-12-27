@@ -7,7 +7,7 @@ module DocsUI
   # future pages shows Ruby, falling back to an available language when a group
   # doesn't have the chosen one.
   #
-  #   render DocsUI::Example.new do |ex|
+  #   render(DocsUI::Example.new) do |ex|
   #     ex.code(:ruby, filename: "client.rb") do
   #       <<~RUBY
   #         Anthropic.messages.create(model: "claude-opus-5-6", ...)

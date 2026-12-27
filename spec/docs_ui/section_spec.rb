@@ -9,7 +9,7 @@ RSpec.describe DocsUI::Section do
     section_kwargs = kwargs
     Class.new(Phlex::HTML) do
       define_method(:view_template) do
-        render DocsUI::Section.new(*section_args, **section_kwargs) { plain body }
+        render(DocsUI::Section.new(*section_args, **section_kwargs)) { plain body }
       end
     end.new.call
   end
@@ -20,8 +20,8 @@ RSpec.describe DocsUI::Section do
   def render_two(title_a, title_b)
     Class.new(Phlex::HTML) do
       define_method(:view_template) do
-        render(DocsUI::Section.new(title_a) { plain "A" })
-        render(DocsUI::Section.new(title_b) { plain "B" })
+        render(DocsUI::Section.new(title_a)) { plain "A" }
+        render(DocsUI::Section.new(title_b)) { plain "B" }
       end
     end.new.call
   end

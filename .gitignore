@@ -4,6 +4,7 @@
 /tmp/
 /coverage/
 Gemfile.lock
+/gemfiles/*.lock
 *.gem
 .DS_Store
 # Claude Code agent scratch worktrees.

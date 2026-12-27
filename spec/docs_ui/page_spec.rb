@@ -23,7 +23,7 @@ RSpec.describe "DocsUI::Page.on_page" do # rubocop:disable RSpec/DescribeClass
     script = <<~RUBY
       $LOAD_PATH.unshift "#{gem_root}/lib"
       require "active_support/all"
-      require "action_dispatch"
+      require "action_controller/railtie"
       require "phlex/rails"
       require "daisy_ui"
       module Rails
@@ -73,7 +73,7 @@ RSpec.describe "DocsUI::Page.on_page" do # rubocop:disable RSpec/DescribeClass
     script = <<~RUBY
       $LOAD_PATH.unshift "#{gem_root}/lib"
       require "active_support/all"
-      require "action_dispatch"
+      require "action_controller/railtie"
       require "phlex/rails"
       require "daisy_ui"
       module Rails
@@ -106,7 +106,7 @@ RSpec.describe "DocsUI::Page.on_page" do # rubocop:disable RSpec/DescribeClass
     script = <<~RUBY
       $LOAD_PATH.unshift "#{gem_root}/lib"
       require "active_support/all"
-      require "action_dispatch"
+      require "action_controller/railtie"
       require "phlex/rails"
       require "daisy_ui"
       module Rails
@@ -163,7 +163,7 @@ RSpec.describe "DocsUI::Page.on_page" do # rubocop:disable RSpec/DescribeClass
     script = <<~RUBY
       $LOAD_PATH.unshift "#{gem_root}/lib"
       require "active_support/all"
-      require "action_dispatch"
+      require "action_controller/railtie"
       require "phlex/rails"
       require "daisy_ui"
       module Rails

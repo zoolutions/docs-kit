@@ -49,23 +49,23 @@ Gem::Specification.new do |s|
   s.required_ruby_version = ">= 3.3"
 
   # The daisyUI Phlex component kit (Drawer/Menu/Card/...). Gemfile name is
-  # `daisyui`; require path is `daisy_ui`; module is `DaisyUI`. Admits 2.x (its
-  # class merging leaves docs-kit's markup unchanged) and stays bounded below the
-  # next major so `gem build --strict` accepts it while the floor stays low
-  # enough for existing hosts.
-  s.add_dependency "daisyui", ">= 1.2", "< 3"
-  # Phlex 2 + the Rails view glue (helper mixins, render_in, dom_id).
-  s.add_dependency "phlex-rails", ">= 2.0", "< 3"
+  # `daisyui`; require path is `daisy_ui`; module is `DaisyUI`. 2.3 is the first
+  # that renders the same on Phlex 2 and 3; earlier ones lose content on 3. It
+  # needs phlex >= 2.4.4, the first with the #with_content that
+  # DocsKit::SearchController calls. Bounded below the next major.
+  s.add_dependency "daisyui", ">= 2.3", "< 3"
+  # Phlex 2 or 3 + the Rails view glue (helper mixins, render_in, dom_id).
+  s.add_dependency "phlex-rails", ">= 2.0", "< 4"
   # lucide icons synced into the host app's assets.
   s.add_dependency "rails_icons", "~> 1.1"
   # Syntax highlighting for Docs::Code. Admits rouge 5 (verified against the
   # component suite) — the `< 5` cap was silently DOWNGRADING consuming sites
   # that already ran rouge 5.x (seen in daisyui's docs app).
   s.add_dependency "rouge", ">= 4.0", "< 6"
-  # GFM parsing for DocsUI::Markdown (v2 = Rust/comrak, precompiled; GFM tables +
-  # strikethrough + autolink on by default). We walk its AST to Phlex nodes, so
-  # commonmarker never renders HTML we'd have to html_safe.
-  s.add_dependency "commonmarker", "~> 2.0"
+  # GFM parsing for DocsUI::Markdown (Rust/comrak, precompiled). It sets the
+  # extensions itself, since 2.x and 3.x default to different ones. We walk its
+  # AST to Phlex nodes, so commonmarker never renders HTML we'd have to html_safe.
+  s.add_dependency "commonmarker", ">= 2.0", "< 4"
   # HTML→Markdown export (DocsKit::MarkdownExport): we render a page, then walk
   # the HTML with a Nokogiri visitor to derive its GFM twin. Universally present
   # in Rails hosts already (loofah/rails-html-sanitizer depend on it).
