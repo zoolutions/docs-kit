@@ -75,8 +75,9 @@ module RuboCop
             # inside the block corrects independently instead of clobbering.
             range = node.source_range.begin.join(new_call_node.source_range.end)
             corrector.replace(range, helper_headline)
-            # `render(Kit::Class.new(args))`: the opening paren went with the range.
-            corrector.remove(node.loc.end) if node.parenthesized?
+            # `render(Kit::Class.new(args),)`: the opening paren went with the
+            # range, so the closing one goes too, with any trailing comma.
+            corrector.remove(node.first_argument.source_range.end.join(node.source_range.end)) if node.parenthesized?
           end
         end
 

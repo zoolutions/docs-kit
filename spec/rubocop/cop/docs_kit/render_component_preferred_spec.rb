@@ -80,6 +80,17 @@ RSpec.describe RuboCop::Cop::DocsKit::RenderComponentPreferred do
       RUBY
     end
 
+    it "drops a trailing comma with the closing parenthesis" do
+      expect_offense(<<~RUBY)
+        render(DocsUI::Code.new(source),)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `DocsUI::Code(source)` instead of `render DocsUI::Code.new(source)`.
+      RUBY
+
+      expect_correction(<<~RUBY)
+        DocsUI::Code(source)
+      RUBY
+    end
+
     it "drops both parentheses around a component with its own block" do
       expect_offense(<<~RUBY)
         render(DocsUI::Section.new("Title") { text "body" })
