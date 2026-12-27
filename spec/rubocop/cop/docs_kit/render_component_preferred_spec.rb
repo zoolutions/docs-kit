@@ -67,6 +67,31 @@ RSpec.describe RuboCop::Cop::DocsKit::RenderComponentPreferred do
     end
   end
 
+  context "with the component in parentheses and the block on render" do
+    # The form that keeps the block on Phlex 3, which drops one given to .new.
+    it "drops both parentheses, keeping the block" do
+      expect_offense(<<~RUBY)
+        render(DocsUI::Section.new("Title")) { text "body" }
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `DocsUI::Section("Title")` instead of `render DocsUI::Section.new("Title")`.
+      RUBY
+
+      expect_correction(<<~RUBY)
+        DocsUI::Section("Title") { text "body" }
+      RUBY
+    end
+
+    it "drops both parentheses around a component with its own block" do
+      expect_offense(<<~RUBY)
+        render(DocsUI::Section.new("Title") { text "body" })
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `DocsUI::Section("Title")` instead of `render DocsUI::Section.new("Title")`.
+      RUBY
+
+      expect_correction(<<~RUBY)
+        DocsUI::Section("Title") { text "body" }
+      RUBY
+    end
+  end
+
   context "with a kit render nested inside another kit render's block" do
     # A very common Phlex idiom. Both offend; the outer correction must replace
     # only its own send (not the whole block, which spans the inner render), or

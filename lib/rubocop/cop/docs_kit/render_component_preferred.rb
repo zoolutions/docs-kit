@@ -15,11 +15,13 @@ module RuboCop
       #   render DocsUI::Code.new(source, filename: "a.rb")
       #   render DocsUI::Section.new("Title") { ... }
       #   render DaisyUI::Button.new(:primary) { "Save" }
+      #   render(DocsUI::Prose.new) { ... }
       #
       #   # good
       #   DocsUI::Code(source, filename: "a.rb")
       #   DocsUI::Section("Title") { ... }
       #   DaisyUI::Button(:primary) { "Save" }
+      #   DocsUI::Prose() { ... }
       #
       # The cop keeps the namespace prefix (`DocsUI::Code(...)` rather than
       # `Code(...)`) because the unqualified helper may resolve to a different kit
@@ -73,6 +75,8 @@ module RuboCop
             # inside the block corrects independently instead of clobbering.
             range = node.source_range.begin.join(new_call_node.source_range.end)
             corrector.replace(range, helper_headline)
+            # `render(Kit::Class.new(args))`: the opening paren went with the range.
+            corrector.remove(node.loc.end) if node.parenthesized?
           end
         end
 
